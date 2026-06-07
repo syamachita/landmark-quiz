@@ -1,9 +1,11 @@
 const Game = (() => {
+  const HINT_DELAY_MS = 10000;
+  const HINT_RADIUS_KM = 200;
+
   const els = {
     bestScore: document.getElementById("best-score"),
     hud: document.getElementById("hud"),
     questionText: document.getElementById("question-text"),
-    questionCountry: document.getElementById("question-country"),
     qIndex: document.getElementById("q-index"),
     qTotal: document.getElementById("q-total"),
     score: document.getElementById("score"),
@@ -11,6 +13,7 @@ const Game = (() => {
     feedbackDistance: document.getElementById("feedback-distance"),
     feedbackScore: document.getElementById("feedback-score"),
     nextBtn: document.getElementById("next-btn"),
+    openingOverlay: document.getElementById("opening-overlay"),
     startOverlay: document.getElementById("start-overlay"),
     questionCountSelect: document.getElementById("question-count-select"),
     startBtn: document.getElementById("start-btn"),
@@ -32,6 +35,8 @@ const Game = (() => {
     answer: null,
     mapReady: false,
     pendingStart: false,
+    hintTimerId: null,
+    scoreHalved: false,
   };
 
   function populateCountSelect() {
@@ -47,6 +52,14 @@ const Game = (() => {
 
   function refreshBestScoreDisplay() {
     els.bestScore.textContent = String(Storage.getBestScore(state.questionCount));
+  }
+
+  function dismissOpening() {
+    els.openingOverlay.classList.add("fade-out");
+    setTimeout(() => {
+      els.openingOverlay.classList.add("hidden");
+      els.startOverlay.classList.remove("hidden");
+    }, 600);
   }
 
   function onMapReady() {
@@ -92,38 +105,53 @@ const Game = (() => {
   }
 
   function nextQuestion() {
+    clearHintTimer();
     if (state.index >= state.pool.length) {
       endGame();
       return;
     }
     state.answer = state.pool[state.index];
+    state.scoreHalved = false;
     els.questionText.textContent = state.answer.name;
-    els.questionCountry.textContent = `（${state.answer.country}）`;
     els.qIndex.textContent = String(state.index + 1);
     els.feedback.classList.add("hidden");
     MapView.clearResult();
     MapView.zoomToHint(state.answer, 1000);
     MapView.enableClicks(true);
+    state.hintTimerId = setTimeout(() => {
+      state.scoreHalved = true;
+      MapView.showWarningCircle(state.answer, HINT_RADIUS_KM);
+    }, HINT_DELAY_MS);
+  }
+
+  function clearHintTimer() {
+    if (state.hintTimerId !== null) {
+      clearTimeout(state.hintTimerId);
+      state.hintTimerId = null;
+    }
   }
 
   function handleMapClick(latlng) {
     if (state.index >= state.pool.length) return;
+    clearHintTimer();
     MapView.enableClicks(false);
 
     const km = MapView.distanceKm(latlng, state.answer);
-    const score = Quiz.scoreFromKm(km);
+    let score = Quiz.scoreFromKm(km);
+    if (state.scoreHalved) score = Math.floor(score / 2);
     state.score += score;
     state.totalDistanceKm += km;
     els.score.textContent = String(state.score);
 
     MapView.showResult(latlng, state.answer);
-    showFeedback(km, score);
+    showFeedback(km, score, state.scoreHalved);
   }
 
-  function showFeedback(km, score) {
+  function showFeedback(km, score, halved) {
     const kmDisplay = km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString();
     els.feedbackDistance.textContent = `${state.answer.name} まで ${kmDisplay} km`;
-    els.feedbackScore.textContent = `+${score} 点`;
+    els.feedbackScore.textContent = halved ? `+${score} 点（10秒超過で半減）` : `+${score} 点`;
+    els.feedbackScore.classList.toggle("halved", halved);
     els.feedback.classList.remove("hidden");
     els.nextBtn.textContent = state.index + 1 >= state.pool.length ? "結果を見る" : "次へ";
   }
@@ -135,6 +163,7 @@ const Game = (() => {
   }
 
   function endGame() {
+    clearHintTimer();
     els.hud.classList.add("hidden");
     MapView.enableClicks(false);
     MapView.clearResult();
@@ -146,12 +175,13 @@ const Game = (() => {
     els.finalScore.textContent = String(state.score);
     els.finalDistance.textContent = `${Math.round(state.totalDistanceKm).toLocaleString()} km`;
     els.finalCount.textContent = `${state.questionCount}問`;
-    els.bestMessage.textContent = updated ? "🎉 ベストスコア更新！" : "";
+    els.bestMessage.textContent = updated ? "ベストスコア更新！" : "";
     els.resultOverlay.classList.remove("hidden");
   }
 
   populateCountSelect();
   refreshBestScoreDisplay();
+  setTimeout(dismissOpening, 3000);
 
   els.questionCountSelect.addEventListener("change", () => {
     state.questionCount = Number(els.questionCountSelect.value) || GAME_CONFIG.defaultCount;

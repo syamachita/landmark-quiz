@@ -2,8 +2,26 @@ const MapView = (() => {
   let map = null;
   let markers = [];
   let polyline = null;
+  let warningCircle = null;
+  let warningBlinkId = null;
   let clickHandler = null;
   let clickEnabled = false;
+
+  const LIGHT_STYLE = [
+    { elementType: "geometry", stylers: [{ color: "#f6f7f9" }] },
+    { elementType: "labels.text.stroke", stylers: [{ color: "#ffffff" }] },
+    { elementType: "labels.text.fill", stylers: [{ color: "#6b7280" }] },
+    { featureType: "administrative.land_parcel", stylers: [{ visibility: "off" }] },
+    { featureType: "administrative.neighborhood", stylers: [{ visibility: "off" }] },
+    { featureType: "administrative.country", elementType: "geometry.stroke", stylers: [{ color: "#cbd5e1" }] },
+    { featureType: "poi", stylers: [{ visibility: "off" }] },
+    { featureType: "road", elementType: "geometry", stylers: [{ color: "#e5e7eb" }] },
+    { featureType: "road", elementType: "labels", stylers: [{ visibility: "off" }] },
+    { featureType: "transit", stylers: [{ visibility: "off" }] },
+    { featureType: "landscape", stylers: [{ color: "#fafafa" }] },
+    { featureType: "water", elementType: "geometry", stylers: [{ color: "#dbeafe" }] },
+    { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#94a3b8" }] },
+  ];
 
   function initMap() {
     map = new google.maps.Map(document.getElementById("map"), {
@@ -15,20 +33,8 @@ const MapView = (() => {
       disableDefaultUI: true,
       zoomControl: true,
       mapTypeId: "roadmap",
-      styles: [
-        { elementType: "geometry", stylers: [{ color: "#1f2933" }] },
-        { elementType: "labels.text.stroke", stylers: [{ color: "#1f2933" }] },
-        { elementType: "labels.text.fill", stylers: [{ color: "#9ca3af" }] },
-        { featureType: "administrative.country", elementType: "geometry.stroke", stylers: [{ color: "#4b5563" }] },
-        { featureType: "administrative.land_parcel", stylers: [{ visibility: "off" }] },
-        { featureType: "administrative.neighborhood", stylers: [{ visibility: "off" }] },
-        { featureType: "poi", stylers: [{ visibility: "off" }] },
-        { featureType: "road", elementType: "geometry", stylers: [{ color: "#374151" }] },
-        { featureType: "road", elementType: "labels", stylers: [{ visibility: "off" }] },
-        { featureType: "transit", stylers: [{ visibility: "off" }] },
-        { featureType: "water", elementType: "geometry", stylers: [{ color: "#0f1722" }] },
-        { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#4b5563" }] },
-      ],
+      styles: LIGHT_STYLE,
+      backgroundColor: "#f6f7f9",
     });
 
     map.addListener("click", (e) => {
@@ -52,6 +58,7 @@ const MapView = (() => {
       polyline.setMap(null);
       polyline = null;
     }
+    clearWarningCircle();
   }
 
   function showResult(guess, answer) {
@@ -64,7 +71,7 @@ const MapView = (() => {
       icon: {
         path: google.maps.SymbolPath.CIRCLE,
         scale: 8,
-        fillColor: "#dc2626",
+        fillColor: "#ef4444",
         fillOpacity: 1,
         strokeColor: "#ffffff",
         strokeWeight: 2,
@@ -75,11 +82,11 @@ const MapView = (() => {
       position: { lat: answer.lat, lng: answer.lng },
       map,
       title: answer.name,
-      label: { text: answer.name, color: "#fbbf24", fontSize: "13px", fontWeight: "700" },
+      label: { text: answer.name, color: "#0f172a", fontSize: "13px", fontWeight: "700" },
       icon: {
         path: google.maps.SymbolPath.CIRCLE,
         scale: 9,
-        fillColor: "#fbbf24",
+        fillColor: "#0f172a",
         fillOpacity: 1,
         strokeColor: "#ffffff",
         strokeWeight: 2,
@@ -94,9 +101,9 @@ const MapView = (() => {
       ],
       map,
       geodesic: true,
-      strokeColor: "#fbbf24",
-      strokeOpacity: 0.9,
-      strokeWeight: 3,
+      strokeColor: "#0f172a",
+      strokeOpacity: 0.85,
+      strokeWeight: 2.5,
     });
 
     const bounds = new google.maps.LatLngBounds();
@@ -111,16 +118,58 @@ const MapView = (() => {
     map.setZoom(2);
   }
 
-  function zoomToHint(center, radiusKm) {
+  function zoomToHint(answer, radiusKm) {
     if (!map) return;
+    const cosLat = Math.cos(answer.lat * Math.PI / 180);
+    const offsetKm = radiusKm * 0.45;
+    const angle = Math.random() * 2 * Math.PI;
+    const offsetLat = (offsetKm * Math.sin(angle)) / 111;
+    const offsetLng = (offsetKm * Math.cos(angle)) / (111 * Math.max(cosLat, 0.05));
+
+    const boxCenter = { lat: answer.lat - offsetLat, lng: answer.lng - offsetLng };
     const latDeg = radiusKm / 111;
-    const cosLat = Math.cos(center.lat * Math.PI / 180);
     const lngDeg = radiusKm / (111 * Math.max(cosLat, 0.05));
+
     const bounds = new google.maps.LatLngBounds(
-      { lat: center.lat - latDeg, lng: center.lng - lngDeg },
-      { lat: center.lat + latDeg, lng: center.lng + lngDeg },
+      { lat: boxCenter.lat - latDeg, lng: boxCenter.lng - lngDeg },
+      { lat: boxCenter.lat + latDeg, lng: boxCenter.lng + lngDeg },
     );
-    map.fitBounds(bounds, 24);
+    map.fitBounds(bounds, 32);
+  }
+
+  function showWarningCircle(center, radiusKm) {
+    clearWarningCircle();
+    warningCircle = new google.maps.Circle({
+      map,
+      center: { lat: center.lat, lng: center.lng },
+      radius: radiusKm * 1000,
+      strokeColor: "#ef4444",
+      strokeOpacity: 0.95,
+      strokeWeight: 2,
+      fillColor: "#ef4444",
+      fillOpacity: 0.14,
+      clickable: false,
+    });
+    let on = true;
+    warningBlinkId = setInterval(() => {
+      on = !on;
+      if (!warningCircle) return;
+      warningCircle.setOptions({
+        strokeOpacity: on ? 0.95 : 0.25,
+        fillOpacity: on ? 0.14 : 0.04,
+      });
+    }, 500);
+  }
+
+  function clearWarningCircle() {
+    if (warningBlinkId !== null) {
+      clearInterval(warningBlinkId);
+      warningBlinkId = null;
+    }
+    if (warningCircle) {
+      warningCircle.setMap(null);
+      warningCircle = null;
+    }
   }
 
   function distanceKm(a, b) {
@@ -137,6 +186,8 @@ const MapView = (() => {
     showResult,
     recenterWorld,
     zoomToHint,
+    showWarningCircle,
+    clearWarningCircle,
     distanceKm,
   };
 })();

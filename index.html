@@ -4,16 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="地名当てクイズ">
-  <meta name="theme-color" content="#111827">
-  <title>世界のランドマーククイズ</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Landmark Quiz">
+  <meta name="theme-color" content="#ffffff">
+  <title>Landmark Quiz — 世界のランドマーククイズ</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar">
-    <h1>世界のランドマーククイズ</h1>
-    <span class="best">ベスト: <span id="best-score">-</span></span>
+    <h1>Landmark Quiz</h1>
+    <span class="best">Best <span id="best-score">-</span></span>
   </header>
 
   <main class="game-area">
@@ -22,13 +22,12 @@
     <div id="hud" class="hidden">
       <div class="hud-row">
         <div class="question">
-          <span class="question-label">お題:</span>
+          <span class="question-label">お題</span>
           <span id="question-text">-</span>
-          <span id="question-country"></span>
         </div>
         <div class="meta">
-          <span>問題 <span id="q-index">1</span> / <span id="q-total">10</span></span>
-          <span>スコア: <span id="score">0</span></span>
+          <span><strong id="q-index">1</strong> / <span id="q-total">10</span></span>
+          <span>Score <strong id="score">0</strong></span>
         </div>
       </div>
     </div>
@@ -42,13 +41,66 @@
     </div>
   </main>
 
-  <div id="start-overlay">
-    <div class="overlay-box start-box">
-      <div class="start-globe" aria-hidden="true">🌍</div>
+  <div id="opening-overlay">
+    <div class="opening-content">
+      <svg class="opening-illustration" viewBox="0 0 240 240" aria-hidden="true">
+        <defs>
+          <linearGradient id="pinGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1e293b"/>
+            <stop offset="1" stop-color="#0f172a"/>
+          </linearGradient>
+          <radialGradient id="haloGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#dbeafe" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#dbeafe" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <circle cx="120" cy="160" rx="70" r="55" fill="url(#haloGrad)"/>
+
+        <g class="ripples">
+          <circle cx="120" cy="160" r="18" fill="none" stroke="#2563eb" stroke-width="3">
+            <animate attributeName="r" values="14;90" dur="2.4s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.85;0" dur="2.4s" repeatCount="indefinite"/>
+            <animate attributeName="stroke-width" values="3;0.5" dur="2.4s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="120" cy="160" r="18" fill="none" stroke="#3b82f6" stroke-width="3">
+            <animate attributeName="r" values="14;90" dur="2.4s" begin="0.8s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.85;0" dur="2.4s" begin="0.8s" repeatCount="indefinite"/>
+            <animate attributeName="stroke-width" values="3;0.5" dur="2.4s" begin="0.8s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="120" cy="160" r="18" fill="none" stroke="#60a5fa" stroke-width="3">
+            <animate attributeName="r" values="14;90" dur="2.4s" begin="1.6s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.85;0" dur="2.4s" begin="1.6s" repeatCount="indefinite"/>
+            <animate attributeName="stroke-width" values="3;0.5" dur="2.4s" begin="1.6s" repeatCount="indefinite"/>
+          </circle>
+        </g>
+
+        <ellipse cx="120" cy="172" rx="22" ry="4" fill="#0f172a" opacity="0.18">
+          <animate attributeName="rx" values="22;28;22" dur="1.6s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.22;0.14;0.22" dur="1.6s" repeatCount="indefinite"/>
+        </ellipse>
+
+        <g>
+          <animateTransform attributeName="transform" type="translate" values="0,0;0,-7;0,0" dur="1.6s" repeatCount="indefinite"/>
+          <path d="M 120 38 C 86 38 62 62 62 96 C 62 130 102 158 120 168 C 138 158 178 130 178 96 C 178 62 154 38 120 38 Z" fill="url(#pinGrad)"/>
+          <circle cx="120" cy="92" r="16" fill="#ffffff"/>
+          <circle cx="120" cy="92" r="7" fill="#2563eb"/>
+        </g>
+      </svg>
+
+      <div>
+        <h1 class="opening-title">Landmark Quiz</h1>
+        <p class="opening-subtitle">Pin the World</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="start-overlay" class="hidden">
+    <div class="overlay-box">
       <h2>世界のランドマーククイズ</h2>
-      <p class="description">お題のランドマークの位置を、世界地図上でタップして当てよう。タップ地点と正解地点の距離でスコアが決まります。</p>
+      <p class="description">お題のランドマークの位置を地図上でタップして当てよう。10秒以内に答えると満点。それ以降は範囲ヒントが出るかわりに得点が半減します。</p>
       <label>
-        問題数:
+        問題数
         <select id="question-count-select"></select>
       </label>
       <div class="overlay-actions">
