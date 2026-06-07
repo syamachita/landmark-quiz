@@ -1,0 +1,3 @@
+const CONFIG = {
+  GOOGLE_MAPS_API_KEY: "AIzaSyCMHHeEF99nSabE2y2eYAL_FtKTiMLlNPQ",
+};

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="地名当てクイズ">
+  <meta name="theme-color" content="#111827">
+  <title>世界のランドマーククイズ</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>世界のランドマーククイズ</h1>
+    <span class="best">ベスト: <span id="best-score">-</span></span>
+  </header>
+
+  <main class="game-area">
+    <div id="map"></div>
+
+    <div id="hud" class="hidden">
+      <div class="hud-row">
+        <div class="question">
+          <span class="question-label">お題:</span>
+          <span id="question-text">-</span>
+          <span id="question-country"></span>
+        </div>
+        <div class="meta">
+          <span>問題 <span id="q-index">1</span> / <span id="q-total">10</span></span>
+          <span>スコア: <span id="score">0</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div id="feedback" class="hidden">
+      <div class="feedback-info">
+        <span class="feedback-distance" id="feedback-distance">-</span>
+        <span class="feedback-score" id="feedback-score">-</span>
+      </div>
+      <button id="next-btn">次へ</button>
+    </div>
+  </main>
+
+  <div id="start-overlay">
+    <div class="overlay-box start-box">
+      <div class="start-globe" aria-hidden="true">🌍</div>
+      <h2>世界のランドマーククイズ</h2>
+      <p class="description">お題のランドマークの位置を、世界地図上でタップして当てよう。タップ地点と正解地点の距離でスコアが決まります。</p>
+      <label>
+        問題数:
+        <select id="question-count-select"></select>
+      </label>
+      <div class="overlay-actions">
+        <button id="start-btn">スタート</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="result-overlay" class="hidden">
+    <div class="overlay-box">
+      <h2>結果</h2>
+      <div class="result-stat"><span class="label">合計スコア</span><span class="value" id="final-score">0</span></div>
+      <div class="result-stat"><span class="label">合計ずれ</span><span class="value" id="final-distance">0 km</span></div>
+      <div class="result-stat"><span class="label">問題数</span><span class="value" id="final-count">0</span></div>
+      <p id="best-message"></p>
+      <div class="overlay-actions">
+        <button id="restart-btn">もう一度</button>
+        <button id="change-count-btn" class="secondary">問題数を変える</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/main.js"></script>
+  <script src="config.js"></script>
+  <script>
+    (() => {
+      let key = (typeof CONFIG !== "undefined" && CONFIG.GOOGLE_MAPS_API_KEY) || localStorage.getItem("gmaps_api_key");
+      if (!key) {
+        key = prompt("Google Maps API キーを入力してください（config.js が空のため）");
+        if (key) localStorage.setItem("gmaps_api_key", key);
+      }
+      if (!key) {
+        document.getElementById("map").textContent = "Google Maps API キーが必要です。README.md を参照してください。";
+        return;
+      }
+      window.gm_init = () => Game.onMapReady();
+      const s = document.createElement("script");
+      s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&libraries=geometry&callback=gm_init&loading=async&v=weekly`;
+      s.async = true;
+      s.onerror = () => {
+        document.getElementById("map").textContent = "Google Maps の読み込みに失敗しました。APIキーとリファラ制限を確認してください。";
+      };
+      document.head.appendChild(s);
+    })();
+  </script>
+</body>
+</html>
