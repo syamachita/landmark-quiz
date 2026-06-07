@@ -5,15 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Landmark Quiz">
+  <meta name="apple-mobile-web-app-title" content="Pin the World">
   <meta name="theme-color" content="#ffffff">
-  <title>Landmark Quiz — 世界のランドマーククイズ</title>
+  <title>Pin the World — 世界の地理クイズ</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar">
-    <h1>Landmark Quiz</h1>
-    <span class="best">Best <span id="best-score">-</span></span>
+    <h1>Pin the World</h1>
+    <div class="user-area">
+      <button id="user-chip" class="user-chip" type="button">
+        <span class="user-chip-avatar" id="user-chip-avatar"></span>
+        <span class="user-chip-name" id="user-chip-name">ゲスト</span>
+        <span class="user-chip-caret" aria-hidden="true">▾</span>
+      </button>
+      <div id="user-menu" class="user-menu hidden">
+        <div class="user-menu-row">
+          <span class="user-menu-label">ベスト</span>
+          <span class="user-menu-value" id="best-score">0</span>
+        </div>
+        <button class="user-menu-item" id="view-history-btn" type="button">スコア履歴を見る</button>
+        <button class="user-menu-item" id="edit-profile-btn" type="button">プロフィールを編集</button>
+      </div>
+    </div>
   </header>
 
   <main class="game-area">
@@ -21,13 +35,16 @@
 
     <div id="hud" class="hidden">
       <div class="hud-row">
-        <div class="question">
-          <span class="question-label">お題</span>
-          <span id="question-text">-</span>
-        </div>
-        <div class="meta">
-          <span><strong id="q-index">1</strong> / <span id="q-total">10</span></span>
-          <span>Score <strong id="score">0</strong></span>
+        <img id="question-image" class="question-image hidden" alt="">
+        <div class="question-block">
+          <div class="question">
+            <span class="question-label">お題</span>
+            <span id="question-text">-</span>
+          </div>
+          <div class="meta">
+            <span><strong id="q-index">1</strong> / <span id="q-total">10</span></span>
+            <span>Score <strong id="score">0</strong> / 100</span>
+          </div>
         </div>
       </div>
     </div>
@@ -46,59 +63,92 @@
       <svg class="opening-illustration" viewBox="0 0 240 240" aria-hidden="true">
         <defs>
           <linearGradient id="pinGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#1e293b"/>
-            <stop offset="1" stop-color="#0f172a"/>
+            <stop offset="0" stop-color="#dc2626"/>
+            <stop offset="1" stop-color="#991b1b"/>
           </linearGradient>
-          <radialGradient id="haloGrad" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#dbeafe" stop-opacity="0.9"/>
-            <stop offset="100%" stop-color="#dbeafe" stop-opacity="0"/>
+          <radialGradient id="globeFill" cx="40%" cy="40%">
+            <stop offset="0%" stop-color="#dbeafe" stop-opacity="0.85"/>
+            <stop offset="80%" stop-color="#bfdbfe" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#93c5fd" stop-opacity="0"/>
           </radialGradient>
+          <filter id="dropShadow" x="-50%" y="-30%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.25"/>
+          </filter>
         </defs>
 
-        <circle cx="120" cy="160" rx="70" r="55" fill="url(#haloGrad)"/>
+        <circle cx="120" cy="138" r="85" fill="url(#globeFill)"/>
+        <circle cx="120" cy="138" r="85" fill="none" stroke="#2563eb" stroke-width="1.6" opacity="0.75"/>
+        <line x1="35" y1="138" x2="205" y2="138" stroke="#2563eb" stroke-width="1.4" opacity="0.5"/>
+
+        <g>
+          <animateTransform attributeName="transform" type="rotate" from="0 120 138" to="360 120 138" dur="22s" repeatCount="indefinite"/>
+          <ellipse cx="120" cy="138" rx="85" ry="28" fill="none" stroke="#60a5fa" stroke-width="1.1" opacity="0.55"/>
+          <ellipse cx="120" cy="138" rx="85" ry="58" fill="none" stroke="#60a5fa" stroke-width="1.1" opacity="0.5"/>
+          <ellipse cx="120" cy="138" rx="28" ry="85" fill="none" stroke="#60a5fa" stroke-width="1.1" opacity="0.55"/>
+          <ellipse cx="120" cy="138" rx="58" ry="85" fill="none" stroke="#60a5fa" stroke-width="1.1" opacity="0.5"/>
+        </g>
 
         <g class="ripples">
-          <circle cx="120" cy="160" r="18" fill="none" stroke="#2563eb" stroke-width="3">
-            <animate attributeName="r" values="14;90" dur="2.4s" repeatCount="indefinite"/>
+          <circle cx="120" cy="146" r="10" fill="none" stroke="#dc2626" stroke-width="2.6">
+            <animate attributeName="r" values="8;58" dur="2.4s" repeatCount="indefinite"/>
             <animate attributeName="opacity" values="0.85;0" dur="2.4s" repeatCount="indefinite"/>
-            <animate attributeName="stroke-width" values="3;0.5" dur="2.4s" repeatCount="indefinite"/>
           </circle>
-          <circle cx="120" cy="160" r="18" fill="none" stroke="#3b82f6" stroke-width="3">
-            <animate attributeName="r" values="14;90" dur="2.4s" begin="0.8s" repeatCount="indefinite"/>
+          <circle cx="120" cy="146" r="10" fill="none" stroke="#dc2626" stroke-width="2.6">
+            <animate attributeName="r" values="8;58" dur="2.4s" begin="0.8s" repeatCount="indefinite"/>
             <animate attributeName="opacity" values="0.85;0" dur="2.4s" begin="0.8s" repeatCount="indefinite"/>
-            <animate attributeName="stroke-width" values="3;0.5" dur="2.4s" begin="0.8s" repeatCount="indefinite"/>
           </circle>
-          <circle cx="120" cy="160" r="18" fill="none" stroke="#60a5fa" stroke-width="3">
-            <animate attributeName="r" values="14;90" dur="2.4s" begin="1.6s" repeatCount="indefinite"/>
+          <circle cx="120" cy="146" r="10" fill="none" stroke="#dc2626" stroke-width="2.6">
+            <animate attributeName="r" values="8;58" dur="2.4s" begin="1.6s" repeatCount="indefinite"/>
             <animate attributeName="opacity" values="0.85;0" dur="2.4s" begin="1.6s" repeatCount="indefinite"/>
-            <animate attributeName="stroke-width" values="3;0.5" dur="2.4s" begin="1.6s" repeatCount="indefinite"/>
           </circle>
         </g>
 
-        <ellipse cx="120" cy="172" rx="22" ry="4" fill="#0f172a" opacity="0.18">
+        <ellipse cx="120" cy="156" rx="22" ry="4" fill="#0f172a" opacity="0.2">
           <animate attributeName="rx" values="22;28;22" dur="1.6s" repeatCount="indefinite"/>
-          <animate attributeName="opacity" values="0.22;0.14;0.22" dur="1.6s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.25;0.14;0.25" dur="1.6s" repeatCount="indefinite"/>
         </ellipse>
 
         <g>
           <animateTransform attributeName="transform" type="translate" values="0,0;0,-7;0,0" dur="1.6s" repeatCount="indefinite"/>
-          <path d="M 120 38 C 86 38 62 62 62 96 C 62 130 102 158 120 168 C 138 158 178 130 178 96 C 178 62 154 38 120 38 Z" fill="url(#pinGrad)"/>
-          <circle cx="120" cy="92" r="16" fill="#ffffff"/>
-          <circle cx="120" cy="92" r="7" fill="#2563eb"/>
+          <path d="M 120 38 C 96 38 76 60 76 88 C 76 116 110 142 120 152 C 130 142 164 116 164 88 C 164 60 144 38 120 38 Z"
+                fill="url(#pinGrad)" stroke="#ffffff" stroke-width="3" filter="url(#dropShadow)"/>
+          <circle cx="120" cy="86" r="14" fill="#ffffff"/>
+          <circle cx="120" cy="86" r="6" fill="#dc2626"/>
         </g>
       </svg>
 
       <div>
-        <h1 class="opening-title">Landmark Quiz</h1>
-        <p class="opening-subtitle">Pin the World</p>
+        <h1 class="opening-title">Pin the World</h1>
+        <p class="opening-subtitle">Geo Pinpoint Quiz</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="profile-overlay" class="hidden">
+    <div class="overlay-box">
+      <h2 id="profile-overlay-title">プロフィール</h2>
+      <p class="description">ニックネームとアバターを選んでください。スコア履歴に記録されます。</p>
+      <label class="profile-input-row">
+        ニックネーム
+        <input id="profile-name-input" type="text" maxlength="12" placeholder="例: ゆうき" autocomplete="off">
+      </label>
+      <div class="profile-avatar-label">アバター</div>
+      <div id="avatar-grid" class="avatar-grid"></div>
+      <div class="overlay-actions">
+        <button id="profile-save-btn">決定</button>
+        <button id="profile-cancel-btn" class="secondary hidden">キャンセル</button>
       </div>
     </div>
   </div>
 
   <div id="start-overlay" class="hidden">
     <div class="overlay-box">
-      <h2>世界のランドマーククイズ</h2>
-      <p class="description">お題のランドマークの位置を地図上でタップして当てよう。10秒以内に答えると満点。それ以降は範囲ヒントが出るかわりに得点が半減します。</p>
+      <h2>Pin the World</h2>
+      <p class="description">お題の場所を地図上でタップ。10秒以内に答えるほど高得点。最高100点・S/A/B/Cランクで評価されます。</p>
+      <label>
+        モード
+        <select id="mode-select"></select>
+      </label>
       <label>
         問題数
         <select id="question-count-select"></select>
@@ -112,19 +162,43 @@
   <div id="result-overlay" class="hidden">
     <div class="overlay-box">
       <h2>結果</h2>
-      <div class="result-stat"><span class="label">合計スコア</span><span class="value" id="final-score">0</span></div>
+      <div class="rank-display">
+        <div class="rank-letter" id="rank-letter">-</div>
+        <div class="rank-label" id="rank-label"></div>
+      </div>
+      <div class="result-stat"><span class="label">スコア</span><span class="value"><span id="final-score">0</span> / 100</span></div>
       <div class="result-stat"><span class="label">合計ずれ</span><span class="value" id="final-distance">0 km</span></div>
+      <div class="result-stat"><span class="label">モード</span><span class="value" id="final-mode">-</span></div>
       <div class="result-stat"><span class="label">問題数</span><span class="value" id="final-count">0</span></div>
       <p id="best-message"></p>
       <div class="overlay-actions">
         <button id="restart-btn">もう一度</button>
-        <button id="change-count-btn" class="secondary">問題数を変える</button>
+        <button id="change-count-btn" class="secondary">モードを変える</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="history-overlay" class="hidden">
+    <div class="overlay-box history-box">
+      <h2>スコア履歴</h2>
+      <p class="description" id="history-empty-msg">まだ履歴がありません。プレイすると記録が追加されます。</p>
+      <div class="history-table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr><th>日付</th><th>モード</th><th>問</th><th>スコア</th><th>ランク</th></tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+      <div class="overlay-actions">
+        <button id="history-close-btn">閉じる</button>
       </div>
     </div>
   </div>
 
   <script src="js/data.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/wiki.js"></script>
   <script src="js/quiz.js"></script>
   <script src="js/map.js"></script>
   <script src="js/main.js"></script>
